@@ -1,14 +1,15 @@
 # dsh-shinki-git-graph
 
-DSH 侧边栏 **Git 图谱**插件：在侧边栏增加一个 Git 历史/分支树视图（类似 VS Code 的 Git Graph 扩展），支持写操作与远程同步。
+DSH 侧边栏 **Git 图谱**插件：在侧边栏（右侧栏 / 下方面板）增加一个 Git 历史/分支树视图（类似 VS Code 的 Git Graph 扩展），支持写操作与远程同步。
 
-**当前版本：v0.10.2**（工作目录四级解析 + 子目录 git 仓库探测 + M5 分支写操作 + 远程同步 + 网页端 git 认证（GIT_ASKPASS 桥，绝不停留在终端） + Git Extensions 风格的曲线分支树 + 浅色/深色主题各自配色、分支/远程/标签徽标带图标 + **TAG 创建/管理：注释、GPG 签名、创建后推送、远程 TAG 拉取、三重确认删除**）
+**当前版本：v0.11.6**（工作目录四级解析 + 子目录 git 仓库探测 + M5 分支写操作 + 远程同步 + 网页端 git 认证（GIT_ASKPASS 桥，绝不停留在终端） + Git Extensions 风格的曲线分支树 + 浅色/深色主题各自配色、分支/远程/标签徽标带图标 + **TAG 创建/管理：注释、GPG 签名、创建后推送、远程 TAG 拉取、三重确认删除**）
 
 > 代码托管：**主库** [GitHub](https://github.com/huanxuantian/dsh-shinki-git-graph) ｜ **备用库** [自建 Git（cpolar 隧道）](https://shinkidocker.cpolar.cn/huanxuantian/dsh-shinki-git-graph)（详见「安装 → 仓库地址」）
 
 > ⚠ **版本号有两处，必须同步**：`package.json` 的 `version` 与 `lib/client.js` 的 `PLUGIN_VERSION`
 > （侧边栏角标显示的就是后者；浏览器半边读不到 package.json，所以是硬编码副本）。
 > 只改前者会出现「json 已是新版本、界面仍显示旧版本」—— 0.8.0 时踩过。
+> **当前正处于这种未同步状态**：`package.json` 已是 `0.11.6`，`lib/client.js` 的 `PLUGIN_VERSION` 仍是 `0.11.3`（角标显示 v0.11.3）。
 > 另：host 半区在宿主进程启动时加载，改动后需**重启 dsh Web 服务**；仅客户端半包改动刷新页面即可。
 
 - **子目录 git 仓库探测**：当工作区本身不是 git（或不在 git 内）时，自动探测工作区子目录中的 git 仓库（默认最多 3 层，跳过隐藏目录与 node_modules），以**折叠列表**展示（仓库名按**工作区相对路径**），点击某行即**展开单独管理**该仓库（图谱/分支树/暂存区/写操作/同步全部作用于该仓库）；仓库较多时分页「加载更多仓库」。工作区本身是 git 时保持原有单仓库逻辑不变。
@@ -18,7 +19,7 @@ DSH 侧边栏 **Git 图谱**插件：在侧边栏增加一个 Git 历史/分支�
 - **多分支颜色标记**：勾选多个分支过滤时，每个选中分支分配稳定色板颜色——提交行节点/路径按所属分支着色，分支树行带同色圆点。
 - **提交图**：泳道（lane）式提交图，分叉/合并清晰可辨，refs 徽标（当前分支高亮）、作者、相对时间；「加载更多」分页**跨页泳道续接**（不顶部断开）。
 - **点击展开详情**：提交元信息（作者/提交者/父提交/正文）+ 变更文件列表（+/− 统计）+ 可折叠完整 diff；点文件行内联展开该文件 diff。**提交行右键「查看 diff」同样内联展开详情**（不再打开外部 diff tab）。
-- **写操作**：暂存区（已暂存/未暂存/未跟踪三组）、单击内联 diff、文件右键（暂存/取消暂存/丢弃）、一键暂存全部/取消暂存全部、丢弃确认（未跟踪删除需三次勾选）、内嵌提交框（Ctrl+Enter 提交）。
+- **写操作**：暂存区（已暂存/未暂存/未跟踪三组）、单击内联 diff、文件右键（暂存/取消暂存/丢弃）、一键暂存全部/取消暂存全部、丢弃确认（未跟踪删除需三次勾选）、内嵌提交框（Ctrl+Enter 提交；可选 **Signed-off-by 签名**与**允许空提交说明**，后者对应 git 的 `--allow-empty-message`）。变更文件右键另有「用内置文件管理器打开」（宿主提供 `workspaces.openPath` 时才显示），详情 diff 支持一键展开/折叠全部文件。
 - **分支写操作（M5）**：分支树右键「切换分支 / 基于此新建分支」（远程分支也可检出或作基准，**自动设置上游跟踪**）、提交行右键「检出到分支… / 在此提交新建分支… / 检出此提交（detached）」、顶部「⋯」菜单「新建分支…」（对话框输入分支名 + 基准分支：本地/远程分组，支持以任意提交为基准）；**未跟踪分支检出时按默认策略自动绑定默认远程同名分支（仅当远程真实存在）**；脏工作区时弹确认；操作后自动刷新。
 - **远程同步**：头部 **⇣ 拉取 / ⇡ 推送** 按钮——选择**类型（分支/标签）**与远程源、分支或标签后执行；拉取可选「仅拉取（fetch，不合并/不签出）」与「变基（--rebase）」，推送可选「设置上游（-u）」，拉取标签恒为 fetch，支持自定义标签名输入与「拉取全部（fetch --all）」；**git 认证交互**（账号/密码/SSH passphrase 原生输入框）；push 前显示 ahead/behind 提示；操作后自动刷新图谱。
 
@@ -28,9 +29,9 @@ DSH 侧边栏 **Git 图谱**插件：在侧边栏增加一个 Git 历史/分支�
 
 **子目录仓库与空白仓库（v0.7.0）**：工作区本身非 git 时 `init` 返回子仓库列表（默认 3 层内、跳过隐藏目录与 node_modules、排除第 4 层），空白仓库（无提交）以 `HEAD` 分支列出不报错，`repoPath` 定位子仓库的 branches/graph/status 正常，路径逃逸（`..` / `C:/x` / `/abs`）均 400 拒绝；工作区为 git 时保持原有单仓库逻辑。用例见 `tests/git-service.test.mjs` 与 `tests/routes.test.mjs`。
 
-**全量单测**：`node --test` → **202 用例**（零第三方依赖；涉及 git 的用例在临时仓库里跑真实 git）。
+**全量单测**：`node --test` → **209 用例**（零第三方依赖；涉及 git 的用例在临时仓库里跑真实 git）。
 其中图谱 / TAG / 重置 / merge 相关 **111 项在任何 git ≥ 2.0 环境都应全绿**；`git-service` / `routes` /
-`fence` / `session-cwd` / `askpass` 里的 87 项会因测试夹具使用 `git init -b`（需 git ≥ 2.28）而在旧 git 上失败 ——
+`fence` / `session-cwd` / `askpass` / `non-ascii-and-env` 里的 90 项会因测试夹具使用 `git init -b`（需 git ≥ 2.28）而在旧 git 上失败 ——
 这是**测试夹具的环境差异**，不是功能差异。开发过程中的人工验证（多会话工作区、子目录仓库、
 认证推送/拉取、TAG 全生命周期、曲线分支树与主题）已在真实环境完成。
 
@@ -73,7 +74,7 @@ const application = runProfile({ profile: "desktop", args: ["--no-open", "--port
 
 ### 通用安装（npm / git / 本地 link）
 
-前置：宿主需已安装 [dsh-better-sidebar](https://github.com/omdsh-dev/DSH-better-sidebar)（提供 `ctx.betterSidebar` 侧边栏注册服务）；系统 `PATH` 上需有 `git`（插件按命令逐条 spawn，不走 shell）。
+前置：宿主需已安装 **`dsh-shinki-sidebar-tools`**（提供 `shinkiViews` 视图中间件，本插件经它注册视图；缺失时只记录一条「等待超时、已跳过」日志，不会阻塞插件激活）；系统 `PATH` 上需有 `git`（插件按命令逐条 spawn，不走 shell）。
 
 ```sh
 # 从 npm 安装（发布后）
@@ -89,7 +90,7 @@ dsh plugin --profile web add git+https://shinkidocker.cpolar.cn/huanxuantian/dsh
 dsh plugin --profile web add link:/绝对路径/dsh-shinki-git-graph
 ```
 
-安装后重启 `dsh web`，侧边栏 + 菜单出现「Git 图谱」Tab。**仅支持 web profile**；签名 TAG（`-s`）需本机已配置 GPG 密钥。
+安装后重启 `dsh web`，右侧栏 / 下方面板出现「Git 图谱」视图（注册 `targets: ['bottom', 'right']`）。**仅支持 web profile**；签名 TAG（`-s`）需本机已配置 GPG 密钥。
 
 ### 仓库地址
 
@@ -98,7 +99,7 @@ dsh plugin --profile web add link:/绝对路径/dsh-shinki-git-graph
 | 主库（GitHub） | <https://github.com/huanxuantian/dsh-shinki-git-graph> |
 | 备用库（自建 Git，cpolar 隧道） | <https://shinkidocker.cpolar.cn/huanxuantian/dsh-shinki-git-graph> |
 
-两处内容一致（同一个 `main` 分支；以主库为准）。克隆或换源：
+两处内容一致（同一个 `main` 分支；以主库为准）。**分支策略**：`main` 为主干；`dsh0.2.1` 已冻结（兼容 DSH 0.2.1 的最后状态）、`dsh0.2.0` 仅保留（停在 `0.11.3`），两者不再开发；当前版本已打 tag `v0.11.6`。克隆或换源：
 
 ```sh
 git clone https://github.com/huanxuantian/dsh-shinki-git-graph.git            # 主库
@@ -130,7 +131,7 @@ dsh web 继承了控制终端时，提示被打进宿主控制台、git 阻塞�
 
 | 层 | 实现 |
 |---|---|
-| 环境 | 网络操作（push/pull/fetchAll）一律 `GIT_TERMINAL_PROMPT=0` + `GIT_ASKPASS=lib/askpass.sh`（Windows 为 `askpass.cmd`）；即使桥不可用，git 也只会**快速失败**，绝不再碰终端 |
+| 环境 | 网络操作（push/pull/fetchAll 及 TAG 的推送/拉取/远程删除）一律 `GIT_TERMINAL_PROMPT=0` + `GIT_ASKPASS=lib/askpass.sh`（Windows 为 `askpass.cmd`）；即使桥不可用，git 也只会**快速失败**，绝不再碰终端 |
 | 助手 | git 以 `askpass 「Username for 'https://…': 」` 调用 → `lib/askpass-main.mjs` 把提示 POST 到插件自己的回环端点 `/shinki-git/api`（`method=askpass-wait`，带**每操作一次性令牌**）→ 阻塞等浏览器回答 → 把答案打到 **stdout**（git 只取 stdout，所以诊断信息一律走 stderr） |
 | 桥 | host 侧 `pendingPrompts` 按**每条提示**（不是每个操作）登记：一次操作会问两次（用户名、密码），并发/交错提问正是 VS Code 那个老问题（microsoft/vscode#230033）的根源 |
 | 界面 | 浏览器轮询 `prompt-poll` 拿 `{prompt, promptId}`，弹原生对话框，用 `prompt-answer`（回带 `promptId`）作答；`密码/口令` 类提示自动用掩码输入 |
@@ -150,12 +151,12 @@ dsh web 继承了控制终端时，提示被打进宿主控制台、git 阻塞�
 ## 架构
 
 - **host 半区**（`lib/index.js`，Node）：git 数据服务 + `POST /shinki-git/api` 路由。
-  - 数据：`init` / `branches`（本地+远程+上游映射）/ `graph`（`git log --parents` 拓扑，revs 白名单防注入，skip/limit 分页）/ `commit`（元信息 + numstat + diff）/ `status` / `diff` / `stage` / `unstage` / `discard` / `wcommit`。
+  - 数据：`init` / `branches`（本地+远程+上游映射）/ `graph`（`git log --parents` 拓扑，revs 白名单防注入，skip/limit 分页）/ `commit`（元信息 + numstat + diff）/ `status` / `diff` / `stage` / `unstage` / `discard` / `wcommit`（可选 `allowEmptyMessage` → `--allow-empty-message`）/ 只读 `absPath`（仓库相对路径 → 绝对路径，供「用内置文件管理器打开」）。
   - 分支写操作：`checkout`（切换，白名单 + 存在性校验，当前分支返回 unchanged；远程分支本地无同名时 `--track` 自动建跟踪分支；`autoReset` = 先 `git reset --hard HEAD` 再检出，用于脏工作区「自动 reset」）/ `createBranch`（新建，重名拒绝，base 可为本地/远程分支或 hash，远程 base 自动 `--track` 设上游）/ `checkoutCommit`（detached 检出，hash 正则校验，同样支持 `autoReset`）/ **`reset`**（`git reset --soft|--mixed|--hard <hash>`，模式白名单；--hard 由 UI 二次确认并提示会丢弃多少项改动）。
   - **merge**：`mergeState`（**按 MERGE_HEAD 判定**，与 git 的本地化冲突文案无关；返回 mergeHead/short/subject/冲突文件/预填的 MERGE_MSG）/ `merge`（`git merge --no-edit <ref>`，ref 可为分支/远程分支/hash；**冲突不是错误**，返回 `{conflicted:true,...state}` 并留在 merging 状态）/ `mergeContinue`（`git commit [--no-edit]`，仍有未解决冲突则 400）/ `mergeAbort`（`git merge --abort`，危险，UI 确认）。
   - 同步：`remotes`（`git remote -v`）/ `tags`（`for-each-ref refs/tags`）/ `push`（`git push [-u]` 分支或 `git push <remote> tag <tag>`）/ `pull`（`git pull [--rebase]` 分支，`fetchOnly` 时仅 `git fetch`；`tag` 时仅 fetch）/ `fetchAll`（`git fetch --all --prune`）；**TAG**：`tagCreate`（`git tag --no-sign|-a -m|-s -m`，注释/签名必须有消息，否则 git 会开编辑器卡住；轻量 TAG 显式 `--no-sign` 以免 `tag.gpgSign=true` 时被意外签名）/ `tagDelete`（`git tag -d`，危险，UI 三重确认）/ `tagDeleteRemote`（`git push --delete <remote> refs/tags/<tag>`，**先 ls-remote 确认远程确有该 TAG** —— `push --delete` 删不存在的远端 ref 也返回 0）/ `tagsFetch`（`git fetch [<remote>|--all] --tags`，不 prune）/ `tagsRemote`（`git ls-remote --tags`）；远程名/分支名/标签名白名单校验，branch 与 tag 二选一，网络操作 120s 超时；**认证**：`onPrompt` 凭据提示桥接（`prompt-poll`/`prompt-answer`）+ SSH BatchMode + 认证失败友好映射。
   - 安全：回环 socket + Host/`--trusted-host` 围栏（`lib/trust-fence.js`）；仓库路径仅从会话 cwd 解析，绝不信任客户端传入路径；git 逐条 spawn（无 shell）+ 超时 + 输出上限。
-- **browser 半区**（`lib/client.js`）：通过 `window.__ModuleLoader__` 加载，注册侧边栏 Tab（`ctx.betterSidebar.registerTab`），渲染分支树 + 泳道提交图 + 展开详情 + 写操作/同步/认证对话框。泳道算法与官方 git-graph 插件一致（`lib/lanes.js`，client 内有内联副本，需同步）。
+- **browser 半区**（`lib/client.js`）：通过 `window.__ModuleLoader__` 加载，经 `shinkiViews.register`（`dsh-shinki-sidebar-tools` 视图中间件）注册右侧栏 / 下方面板视图，渲染分支树 + 泳道提交图 + 展开详情 + 写操作/同步/认证对话框。布局/配色/曲线几何的唯一真源是 `lib/graph-layout.js`，逐字内联进 `lib/client.js`（`tests/client-inline.test.mjs` 守卫两者一致）；`lib/lanes.js` 只保留 `assignLanes` 旧入口。
 
 ## 测试
 
@@ -169,8 +170,8 @@ node --test tests/git-service.test.mjs    # 需要真实 git（临时仓库；gi
 node --test tests/fence.test.mjs
 ```
 
-图谱样式的**目视校验**（无需浏览器）：`node tests/graph-preview.mjs --png` 会把三组样例历史画成
-`/tmp/git-graph-preview.svg|png`（若装了 `rsvg-convert` 则顺带转 PNG）。
+图谱样式的**目视校验**（无需浏览器）：`node tests/graph-preview.mjs --png` 会把样例历史按浅色/深色各写一份
+`/tmp/git-graph-preview-浅色.svg|png`、`/tmp/git-graph-preview-深色.svg|png`（PNG 需要 `rsvg-convert`，缺失时只写 SVG 并提示可忽略）。
 
 ## 主题（浅色 / 深色）
 
@@ -189,7 +190,7 @@ node --test tests/fence.test.mjs
 
 ## 已知限制（初版）
 
-- 标签随 refs 徽标显示（`tag: x` → `x`），无单独开关。
+- 标签随 refs 徽标显示（`tag: x` → `x`），由顶部/设置里的「显示标签」开关控制（默认开）。
 - TAG 签名（`-s`）需要本机已配置 GPG 密钥；没有密钥时 git 直接报错（不会卡住，10s 超时兜底）。
 - 泳道间距按整页最宽行自适应（15 / 12 / 9 / 7 px），提交点半径随之缩小；图谱列宽度上限为行宽的
   62%，超过时整幅图**等比挤压**（所有泳道都还在，节点略呈椭圆）——侧边栏宽度所限，优先保住提交标题。
@@ -200,6 +201,7 @@ node --test tests/fence.test.mjs
 
 ## 版本历史
 
+- **v0.11.6**（承接 v0.11.2～v0.11.5）：**非 ASCII 路径 / 空提交说明 / 视图注册迁移 / DSH 0.2.1 兼容** —— ① `lib/git-runner.js` 统一注入 `LC_ALL=C` + `core.quotepath=false`：中文等非 ASCII 文件名不再被八进制转义（`mergeState` 的冲突文件列表同步修复），提交框新增「允许空提交说明」（host 加 `--allow-empty-message`）；② 视图改经 `dsh-shinki-sidebar-tools` 的 `shinkiViews` 注册（`targets: ['bottom','right']`，右侧栏 / 下方面板），移除已失效的 better-sidebar 兜底；③ 适配 DSH 0.2.1 移除 `webRuntime`：trust fence 逐层取 `ctx.web.trustedHosts` → `ctx.webRuntime.trustedHosts`，都拿不到时按「仅回环」处理，修掉路由统一 500；④ 右侧栏视图改为整页滚动（详情不再被推到列表末尾），注册类日志默认静默（`localStorage.setItem('dsh-shinki:debug','1')` 后刷新可打开）。
 - **v0.11.1**：**修「全部分支模式下勾选分支，视图没有刷新/标识没隐藏」** —— ① 勾选/取消分支确实会重拉图（请求带 `revs`），但**提交行上的分支标识从未按勾选过滤**：勾掉 `origin/main`/`main` 后，剩下的提交仍挂着它们的 ref 徽标，看起来就像过滤没生效。现在全部分支模式且勾选了分支时，提交行**只显示被勾选分支的标识**（标签不受影响），未勾选的标识隐藏。② 过滤生效时给出可见反馈：分支树底部显示「已按 N 个分支过滤，未勾选分支的提交与标识已隐藏」+ **一键「清空筛选」**。③ 新增 `tests/client-interaction.test.mjs`（4/4）：自建 **mini-react**（真状态/真副作用/重渲染，且按 React 那样批处理同一批 setState）+ 假 DOM + 假 fetch，直接断言「勾选后有没有重新请求、请求参数是什么、渲染出来的提交行与徽标是什么」—— 这类交互单测正是之前缺的（`client-load` 的替身只渲染一次，测不出状态/副作用问题）。
 - **v0.11.0**：**重置到提交 + 检出自动 reset + merge 支持** —— ① 提交行右键「将当前分支重置到此提交…」：对话框选 `--soft / --mixed / --hard`（每种都写明会不会保留改动），脏工作区时提示将被丢弃的条目数，`--hard` 且有改动时走**勾选式危险确认**；游离 HEAD 有专门说明。② 检出分支/提交新增**「自动 reset」**选项：脏工作区确认框与检出/游离检出对话框里**始终显示**该选项（干净时置灰并说明无需 reset），勾选后先 `git reset --hard HEAD` 再检出（未跟踪文件不动）。③ **merge**：`mergeState` 按 `MERGE_HEAD` 检测（不依赖 git 的本地化冲突文案），面板顶部出现**合并横幅**（合并目标 + 冲突文件列表），可**继续合并**（对话框预填 git 准备的 MERGE_MSG，可编辑后提交；仍有未解决冲突时按钮禁用并提示）或**中止合并**（危险确认后 `git merge --abort`）；另加提交行「合并此提交到当前分支」与分支树「合并到当前分支」发起合并（冲突不算错误，停下等你处理）。单测：`merge-reset` 10/10（真实仓库真跑 reset/merge/冲突/中止/autoReset，夹具避开 `git init -b` 以便旧 git 也能跑）+ `merge-reset-routes` 6/6 + `client-load` 5 条 DOM 级用例。
 - **v0.10.2**：**修复「管理 TAG → 删除选中」点了没反应、不弹窗** —— `showConfirm()` 里用 `box.insertBefore(extra, btns)` 插入「同时删除远程 TAG」附加控件，而那一刻 `btns` 还没挂到 `box` 上，真实 DOM 会抛 **`NotFoundError`**，异常又从按钮的 click 处理器冒出去 → 静默无反应（假 DOM 当时不校验参照节点，所以测试没拦住）。改用 `appendChild`（DOM 顺序仍是「勾选项 → 附加控件 → 按钮」）；同时把管理面板删除按钮的调用包进 try/catch，任何打开确认框的异常都会显示在面板内，不再静默；测试用的假 DOM 改为**严格校验 `insertBefore` 参照节点**并支持 `innerHTML=''` 清空，新增 DOM 级用例跑**真实删除流程**（断言确认框真的出现、宽版、4 个复选框、未勾满三重确认时按钮禁用、可选勾选项不能替代三重确认、确认后回调执行且带出「同时删除远程 TAG」状态）—— 把该 bug 改回去该用例立即失败（已实测）。
@@ -230,7 +232,7 @@ node --test tests/fence.test.mjs
 
 ## 相关路线图（依赖提示）
 
-本插件与第三方 `dsh-better-sidebar` 有**服务依赖**（激活时 `inject` 该服务，缺失会 `pending`）。
-社区计划由 **`dsh-shinki-sidebar-tools`** 逐步**接替 `dsh-better-sidebar` 的部分能力**
-（背景：第三方版本兼容风险 + 官方右侧边栏视图可达性缺口；目标：禁用它后视图仍可用）。
+本插件的视图注册依赖 **`dsh-shinki-sidebar-tools`** 的 `shinkiViews` 服务（运行时 `ctx.get('shinkiViews')` 探测，最长等 100s；缺失则跳过注册并在控制台记一行日志，插件不 `pending`）。
+该插件即社区用来**接替 `dsh-better-sidebar` 部分能力**的方案（背景：第三方版本兼容风险 + 官方右侧边栏视图可达性缺口）；
+本插件的迁移已完成 —— 只经适配层注册，better-sidebar 老模式兜底已于 2026-10-09 移除。
 完整计划与分步判定标准见 `../dsh-shinki-sidebar-tools/README.md` 的「路线图」小节。
