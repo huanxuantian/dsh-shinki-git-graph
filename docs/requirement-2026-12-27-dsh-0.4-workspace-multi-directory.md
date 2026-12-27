@@ -1,6 +1,6 @@
 # 需求计划：DSH 0.4 工作区多目录（多子工作目录）兼容 — git-graph
 
-- 状态：**待开发 / 待验证**（本文仅为需求与调研记录）
+- 状态：**已实现（2026-12-27）**，待真实多目录工作区复测
 - 日期：2026-12-27
 - 适用：`dsh-shinki-git-graph` 0.11.6，DSH **0.4.0-rc.1**（0.4 起的工作区模型）
 - 同主题：`../dsh-shinki-svn-graph/docs/requirement-2026-12-27-dsh-0.4-workspace-multi-directory.md`
@@ -192,3 +192,12 @@ interface EnvironmentStore { // ctx.workspaceRegistry.environments
 ## 10. 相关提交（此前的 0.4 兼容状态）
 
 - `dsh-shinki-serial-monitor` 0.2.12（`1dcc174`）：`engines.dsh >=0.3.0-rc.4 <0.5.0`，0.4.0-rc.1 恢复加载；顺带证明 0.4 仍是 session format v4，消息 source 规则未变。
+
+
+## 11. 实现记录（2026-12-27）
+
+- `lib/git-service.js`：`resolveCwd` 增加 `workspaceEnvironmentDirs()`（session→resolveBySession→defaultEnvironmentId→environments.resources，保序/主目录在前，旧 workspace.path 保留作 0.3 兼容）；`resolveSessionCwd` 返回 `dirs`；新增 `scanWorkspaceRepos(dirs)`（主目录根仓库 + 既有 BFS 子仓库，跨目录去重并带 `resourceIndex/resourcePath/primary/key`）。
+- `lib/routes.js`：`subRepoDir(..., allowedRoots)` 允许 realpath 在 workspace resource 内的绝对 repo 路径（越界仍 400）；`init` 返回 additive `workspaceDirs` / `workspaceRepos`；`subrepos` 旧字段保留。
+- `lib/client.js`：`workspaceDirs` 状态 + 分组仓库列表（主工作目录 / 子工作目录徽标）；点击改用 `repo.key ?? repo.path`。
+- 版本 0.11.6 → 0.12.0，PLUGIN_VERSION 同步 0.12.0。
+- 测试：`tests/workspace-0.4.test.mjs`（3 项新用例）+ 全套 214 项通过（`validate-subrepos.mjs` 是原本就依赖 Windows `D:/` 的临时脚本，macOS 上基线也失败，未计入）。
