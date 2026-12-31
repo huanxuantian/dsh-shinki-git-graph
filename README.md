@@ -102,7 +102,7 @@ dsh-shinki-git-graph/
 │   ├── askpass.cmd       # GIT_ASKPASS 启动器（Windows）
 │   ├── askpass-main.mjs  # askpass 助手：POST 回环端点并等待浏览器回答
 │   └── client.js         # 浏览器半边：侧边栏视图
-└── tests/                # node --test（20 个文件）
+└── tests/                # node --test（18 个测试文件，212 项）
 ```
 
 ---
@@ -120,11 +120,11 @@ dsh plugin --profile web add link:E:/path/to/dsh-shinki-git-graph
 dsh plugin --profile web add github:huanxuantian/dsh-shinki-git-graph
 
 # 备用库（自建 Git，GitHub 访问不畅时）
-dsh plugin --profile web add git+https://shinkidocker.cpolar.cn/huanxuantian/dsh-shinki-git-graph.git
+dsh plugin --profile web add git+https://shinkigit.cpolar.cn/huanxuantian/dsh-shinki-git-graph.git
 ```
 
 主库：[github.com/huanxuantian/dsh-shinki-git-graph](https://github.com/huanxuantian/dsh-shinki-git-graph)；
-备用库：[shinkidocker.cpolar.cn/huanxuantian/dsh-shinki-git-graph](https://shinkidocker.cpolar.cn/huanxuantian/dsh-shinki-git-graph)。
+备用库：[shinkigit.cpolar.cn/huanxuantian/dsh-shinki-git-graph](https://shinkigit.cpolar.cn/huanxuantian/dsh-shinki-git-graph)。
 两处内容一致，以主库为准。
 
 安装后重启 `dsh web`，右侧栏 / 下方面板出现「Git 图谱」视图；验证页面出现 `dsh-shinki-git-graph` 的 boot 行。
@@ -167,7 +167,7 @@ dsh plugin --profile web add git+https://shinkidocker.cpolar.cn/huanxuantian/dsh
 ## 开发
 
 ```sh
-npm test                                  # = node --test，自动发现 tests/*.test.mjs（209 项）
+npm test                                  # = node --test，自动发现 tests/*.test.mjs（212 项）
 node --test tests/graph-layout.test.mjs   # 泳道配色 / 曲线图元 / 压缩滑移 / 跨页续接
 node --test tests/client-inline.test.mjs  # client.js 内联区与 lib/graph-layout.js 一致性
 node --test tests/git-service.test.mjs    # 真实 git，临时仓库
@@ -196,11 +196,10 @@ node tests/graph-preview.mjs --png        # 深浅两套预览图，输出到 /t
 
 ### 版本号
 
-当前 **v0.12.0**（`package.json`；开发分支 `dsh0.2.1`）。
+当前 **v0.12.0**（`package.json`）；`main` 与 `dsh0.4.0` 已对齐到同一提交，旧的 `dsh0.2.0` / `dsh0.2.1` 分支保留。DSH 0.4 的工作区多目录扫描与主/子工作目录标记在当前 main / dsh0.4.0 中提供。
 
 `lib/client.js` 的 `PLUGIN_VERSION` 是 `package.json` 的**硬编码副本**（浏览器半边读不到包元数据），
-侧边栏角标显示的正是它。改版本时两处都要改；当前两处未同步：`package.json` 是 `0.11.6`，
-`PLUGIN_VERSION` 已同步为 `0.12.0`。
+侧边栏角标显示的正是它。当前两处都是 `0.12.0`，改版本时两处都要改。
 
 没有构建步骤；`files` 只发布 `lib/`、`cordis.patch.yml` 与 `README.md`。发版时同步两处版本号、跑全量单测，
 再打 tag。

@@ -96,9 +96,10 @@ test('init: workspaceDirs + workspaceRepos include primary repo and extra-direct
   assert.deepEqual(body.value.workspaceDirs.map((d) => [d.path, d.primary]), [[primary, true], [extra, false]]);
   const repos = body.value.workspaceRepos;
   assert.ok(Array.isArray(repos));
-  assert.ok(repos.some((x) => x.resourceIndex === 0 && x.primary === true && x.root === primary));
-  assert.ok(repos.some((x) => x.resourceIndex === 1 && x.primary === false && x.root === path.join(extra, 'extra-repo')));
-  assert.ok(repos.every((x) => typeof x.key === 'string' && x.key.startsWith('/')));
+  const samePath = (a, b) => realpathSync(a) === realpathSync(b);
+  assert.ok(repos.some((x) => x.resourceIndex === 0 && x.primary === true && samePath(x.root, primary)));
+  assert.ok(repos.some((x) => x.resourceIndex === 1 && x.primary === false && samePath(x.root, path.join(extra, 'extra-repo'))));
+  assert.ok(repos.every((x) => typeof x.key === 'string' && x.key.length > 0 && samePath(x.key, x.root)));
 });
 
 test('absolute repoPath accepted only inside a workspace resource; outside rejected', async () => {
